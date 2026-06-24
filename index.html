@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabCloud — Plateforme VM GIT</title>
+<style>
+:root {
+  --bg: #0b0f1a;
+  --surface: #131826;
+  --surface2: #1a2033;
+  --surface3: #202840;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e8eaf0;
+  --muted: #7a8299;
+  --accent: #5b8ef0;
+  --accent-dim: rgba(91,142,240,0.12);
+  --accent-glow: rgba(91,142,240,0.25);
+  --green: #34d399;
+  --green-dim: rgba(52,211,153,0.12);
+  --amber: #fbbf24;
+  --amber-dim: rgba(251,191,36,0.12);
+  --red: #f87171;
+  --red-dim: rgba(248,113,113,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --radius: 10px;
+  --radius-lg: 14px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── LOGIN ─────────────────────────────── */
+#login-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 24px;
+}
+
+.login-card {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 48px 40px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.login-logo {
+  width: 52px;
+  height: 52px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-glow);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+  font-size: 24px;
+}
+
+.login-card h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin-bottom: 6px;
+}
+
+.login-card p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 32px;
+}
+
+.login-roles {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.role-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.18s;
+  text-align: left;
+  width: 100%;
+}
+
+.role-btn:hover {
+  border-color: var(--accent-glow);
+  background: var(--accent-dim);
+}
+
+.role-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.role-text { text-align: left; }
+.role-name { font-weight: 600; font-size: 13px; display: block; color: var(--text); }
+.role-desc { font-size: 11px; color: var(--muted); }
+
+.login-footer {
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+
+/* ── APP LAYOUT ─────────────────────────── */
+#app { display: none; flex: 1; overflow: hidden; }
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.sidebar-header {
+  padding: 20px 16px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.sidebar-logo .logo-icon {
+  width: 30px;
+  height: 30px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-glow);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.sidebar-logo span {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--surface2);
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.user-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.user-info { flex: 1; min-width: 0; }
+.user-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 10px; color: var(--muted); }
+
+.sidebar-nav {
+  padding: 12px 8px;
+  flex: 1;
+}
+
+.nav-section {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 8px 8px 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s;
+  margin-bottom: 2px;
+}
+
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-glow); }
+.nav-item .nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+.nav-badge {
+  margin-left: auto;
+  background: var(--red);
+  color: #1a0000;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+  min-width: 18px;
+  text-align: center;
+}
+
+.nav-logout {
+  padding: 12px 8px;
+  border-top: 1px solid var(--border);
+}
+
+.main-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.topbar {
+  height: 56px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.topbar-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid var(--border2);
+  background: var(--surface2);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.btn:hover { background: var(--surface3); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover { opacity: 0.88; }
+
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-danger { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+.btn-danger:hover { background: rgba(248,113,113,0.2); }
+.btn-success { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+.btn-success:hover { background: rgba(52,211,153,0.2); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+.page { display: none; flex: 1; overflow-y: auto; padding: 24px; }
+.page.active { display: block; }
+
+/* ── STATS GRID ─────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* ── CARDS ─────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  margin-bottom: 16px;
+}
+
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.card-body { padding: 20px; }
+
+/* ── TABLE ──────────────────────────────── */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface2); }
+
+/* ── BADGES ─────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge-pending { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(251,191,36,0.25); }
+.badge-approved { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.25); }
+.badge-refused { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.25); }
+.badge-running { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-glow); }
+.badge-stopped { background: var(--surface3); color: var(--muted); border: 1px solid var(--border); }
+.badge-destroyed { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.15); }
+.badge-provisioning { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.25); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+/* ── FORMS ──────────────────────────────── */
+.form-group { margin-bottom: 16px; }
+label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+
+input, select, textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select { cursor: pointer; }
+textarea { resize: vertical; min-height: 80px; }
+
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+/* ── VM CARDS ───────────────────────────── */
+.vm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.vm-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  transition: border-color 0.18s;
+}
+
+.vm-card:hover { border-color: var(--border2); }
+.vm-card.running { border-top: 2px solid var(--green); }
+.vm-card.stopped { border-top: 2px solid var(--muted); }
+.vm-card.provisioning { border-top: 2px solid var(--purple); }
+
+.vm-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.vm-name { font-weight: 700; font-size: 14px; letter-spacing: -0.2px; }
+.vm-template { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.vm-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.metric {
+  background: var(--surface2);
+  border-radius: 7px;
+  padding: 8px;
+  text-align: center;
+}
+
+.metric-val { font-size: 16px; font-weight: 700; }
+.metric-label { font-size: 10px; color: var(--muted); }
+
+.vm-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.vm-info-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.vm-info-row span:last-child { color: var(--text); }
+
+.vm-actions { display: flex; gap: 6px; }
+.vm-actions .btn { flex: 1; justify-content: center; }
+
+/* ── PROGRESS BAR ───────────────────────── */
+.progress {
+  height: 4px;
+  background: var(--surface3);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 6px 0;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s;
+}
+
+.progress-cpu { background: var(--accent); }
+.progress-ram { background: var(--green); }
+.progress-disk { background: var(--amber); }
+
+/* ── MODAL ──────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  backdrop-filter: blur(4px);
+}
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+
+.modal-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
+.modal-body { padding: 20px 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; }
+
+/* ── TIMELINE / STEPS ───────────────────── */
+.timeline { display: flex; flex-direction: column; gap: 0; }
+
+.timeline-item {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 30px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--border);
+}
+
+.timeline-item:last-child::before { display: none; }
+
+.timeline-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 1;
+  margin-top: 2px;
+}
+
+.timeline-dot.done { background: var(--green-dim); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+.timeline-dot.active { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent-glow); }
+.timeline-dot.pending { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+
+.timeline-content { padding-bottom: 20px; flex: 1; }
+.timeline-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.timeline-detail { font-size: 12px; color: var(--muted); }
+.timeline-time { font-size: 11px; color: var(--muted); }
+
+/* ── TEMPLATE CARDS ─────────────────────── */
+.template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.template-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+}
+
+.template-card:hover { border-color: var(--accent-glow); }
+.template-card.selected { border-color: var(--accent); background: var(--accent-dim); }
+
+.template-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.template-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.template-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 12px; }
+
+.template-specs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.spec-tag {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 8px;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ── GRAFANA MOCKUP ─────────────────────── */
+.grafana-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.grafana-title {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 80px;
+}
+
+.bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  transition: height 0.3s;
+  min-width: 8px;
+}
+
+.spark-line {
+  height: 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── NOTIFICATION ───────────────────────── */
+.notif-list { display: flex; flex-direction: column; gap: 8px; }
+
+.notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.notif-item:hover { border-color: var(--border2); }
+.notif-item.unread { border-left: 3px solid var(--accent); }
+
+.notif-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.notif-text { flex: 1; }
+.notif-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.notif-sub { font-size: 12px; color: var(--muted); }
+.notif-time { font-size: 11px; color: var(--muted); }
+
+/* ── APPROVAL CARD ──────────────────────── */
+.approval-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin-bottom: 12px;
+  transition: border-color 0.18s;
+}
+
+.approval-card:hover { border-color: var(--border2); }
+
+.approval-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.approval-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.approval-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--accent-dim);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.approval-name { font-size: 13px; font-weight: 700; }
+.approval-email { font-size: 11px; color: var(--muted); }
+
+.approval-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 14px;
+  background: var(--surface2);
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+
+.meta-item { }
+.meta-key { font-size: 10px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.meta-val { font-size: 13px; font-weight: 600; margin-top: 2px; }
+
+.approval-actions { display: flex; gap: 8px; }
+
+/* ── COST DISPLAY ───────────────────────── */
+.cost-display {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: var(--amber);
+}
+
+.cost-sub { font-size: 12px; color: var(--muted); }
+
+/* ── TOAST ──────────────────────────────── */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 280px;
+  box-shadow: var(--shadow);
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.toast.success { border-left: 3px solid var(--green); }
+.toast.error { border-left: 3px solid var(--red); }
+.toast.info { border-left: 3px solid var(--accent); }
+
+/* ── SECTION HEADER ─────────────────────── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.section-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ── EMPTY STATE ────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--muted);
+}
+
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.empty-desc { font-size: 13px; }
+
+/* ── SSH TERMINAL ───────────────────────── */
+.terminal {
+  background: #0a0a0a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+  font-size: 12px;
+  padding: 16px;
+  color: #e2e2e2;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.terminal .prompt { color: var(--green); }
+.terminal .cmd { color: #e2e2e2; }
+.terminal .out { color: var(--muted); }
+.terminal .cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--green);
+  animation: blink 1s infinite;
+  vertical-align: text-bottom;
+}
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ── SCROLLBAR ──────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* ── ADR SECTION ────────────────────────── */
+.adr-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+
+.adr-id { font-size: 11px; color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+.adr-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+.adr-section { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 10px; margin-bottom: 4px; }
+.adr-text { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.adr-decision { font-size: 12px; color: var(--green); font-weight: 600; }
+
+/* ── MISC ───────────────────────────────── */
+.flex { display: flex; }
+.flex-center { align-items: center; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.ml-auto { margin-left: auto; }
+.text-muted { color: var(--muted); }
+.text-green { color: var(--green); }
+.text-amber { color: var(--amber); }
+.text-red { color: var(--red); }
+.text-accent { color: var(--accent); }
+.text-sm { font-size: 12px; }
+.fw-700 { font-weight: 700; }
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 6px;
+  font-size: 11px; color: var(--text); font-weight: 600;
+}
+.pulse { animation: pulse 2s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* App flex layout */
+#app { display: none; height: 100vh; }
+#app.show { display: flex; }
+
+.app-inner { display: flex; width: 100%; height: 100%; overflow: hidden; }
+
+@media (max-width: 768px) {
+  .sidebar { width: 100%; height: 60px; flex-direction: row; }
+  .form-grid, .form-grid.three { grid-template-columns: 1fr; }
+  .approval-meta { grid-template-columns: 1fr 1fr; }
+}
+
+.pricing-label {
+  font-size: 10px;
+  color: var(--muted);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ LOGIN ══════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🖥️</div>
+    <h1>LabCloud</h1>
+    <p>Plateforme VM — Geneva Institute of Technology<br>Connectez-vous avec votre compte Office 365</p>
+    <div class="login-roles">
+      <button class="role-btn" onclick="login('student')">
+        <div class="role-icon" style="background:var(--accent-dim);">🎓</div>
+        <div class="role-text">
+          <span class="role-name">Étudiant</span>
+          <span class="role-desc">alice.martin@git.ch</span>
+        </div>
+      </button>
+      <button class="role-btn" onclick="login('teacher')">
+        <div class="role-icon" style="background:var(--green-dim);">👨‍🏫</div>
+        <div class="role-text">
+          <span class="role-name">Formateur</span>
+          <span class="role-desc">pierre.dupont@git.ch</span>
+        </div>
+      </button>
+      <button class="role-btn" onclick="login('validator')">
+        <div class="role-icon" style="background:var(--amber-dim);">🛡️</div>
+        <div class="role-text">
+          <span class="role-name">Validateur / Admin</span>
+          <span class="role-desc">admin@git.ch</span>
+        </div>
+      </button>
+    </div>
+    <div class="login-footer">
+      🔒 Authentification OIDC via Microsoft Entra ID<br>
+      <span style="color:var(--accent)">Hackathon GIT × Satom — Demo</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ APP ══════════════════ -->
+<div id="app">
+  <div class="app-inner">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="logo-icon">🖥️</div>
+          <span>LabCloud</span>
+        </div>
+        <div class="user-chip">
+          <div class="user-avatar" id="nav-avatar" style="background:var(--accent-dim);color:var(--accent)">AM</div>
+          <div class="user-info">
+            <span class="user-name" id="nav-name">Alice Martin</span>
+            <span class="user-role" id="nav-role">Étudiant</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <!-- dynamically filled -->
+      </nav>
+
+      <div class="nav-logout">
+        <div class="nav-item" onclick="logout()">
+          <span class="nav-icon">🚪</span> Déconnexion
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-area">
+      <div class="topbar">
+        <span class="topbar-title" id="topbar-title">Tableau de bord</span>
+        <div class="topbar-right" id="topbar-actions"></div>
+      </div>
+
+      <div id="pages" style="flex:1;overflow:hidden;display:flex;flex-direction:column;">
+
+        <!-- ══ STUDENT PAGES ══ -->
+
+        <!-- Dashboard étudiant -->
+        <div class="page" id="page-dashboard">
+          <div class="stats-grid" id="dash-stats"></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="card">
+              <div class="card-header">
+                <span style="font-size:16px">📋</span>
+                <span class="card-title">Mes demandes récentes</span>
+              </div>
+              <div class="card-body" id="dash-requests"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <span style="font-size:16px">🔔</span>
+                <span class="card-title">Notifications</span>
+              </div>
+              <div class="card-body" id="dash-notifs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Demander une VM -->
+        <div class="page" id="page-request">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Demander une VM</div>
+              <div class="section-sub">Choisissez un template et définissez la période d'utilisation</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><span style="font-size:16px">📦</span><span class="card-title">Choisir un template</span></div>
+            <div class="card-body">
+              <div class="template-grid" id="template-grid"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span style="font-size:16px">📅</span><span class="card-title">Détails de la demande</span></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Date de début</label>
+                  <input type="date" id="req-start" />
+                </div>
+                <div class="form-group">
+                  <label>Date de fin</label>
+                  <input type="date" id="req-end" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Cours / Module</label>
+                <input type="text" id="req-course" placeholder="Ex: DevOps Avancé — Module 3" />
+              </div>
+              <div class="form-group">
+                <label>Clé SSH publique</label>
+                <textarea id="req-ssh" placeholder="ssh-rsa AAAA... votre_nom@machine" rows="3"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Justification (optionnel)</label>
+                <input type="text" id="req-reason" placeholder="Pour les travaux pratiques du module..." />
+              </div>
+              <div id="req-cost-preview" style="padding:12px;background:var(--surface2);border-radius:8px;margin-bottom:16px;display:none">
+                <div class="flex flex-center gap-8">
+                  <span style="font-size:12px;color:var(--muted)">Coût estimé :</span>
+                  <span id="req-cost-val" style="font-size:16px;font-weight:700;color:var(--amber)"></span>
+                  <span style="font-size:11px;color:var(--muted)" id="req-cost-detail"></span>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="submitRequest()">📤 Soumettre la demande</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mes VMs -->
+        <div class="page" id="page-myvms">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Mes machines virtuelles</div>
+              <div class="section-sub">Accédez à vos VMs actives et consultez leur état</div>
+            </div>
+          </div>
+          <div class="vm-grid" id="myvms-grid"></div>
+        </div>
+
+        <!-- Suivi demandes étudiant -->
+        <div class="page" id="page-mystatus">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Suivi de mes demandes</div>
+              <div class="section-sub">Historique et état de toutes vos demandes</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table id="mystatus-table">
+                <thead>
+                  <tr>
+                    <th>Demande</th>
+                    <th>Template</th>
+                    <th>Cours</th>
+                    <th>Période</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="mystatus-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ FORMATEUR PAGES ══ -->
+
+        <!-- Session groupée -->
+        <div class="page" id="page-session">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Créer une session de cours</div>
+              <div class="section-sub">Provisionner N machines identiques pour votre classe</div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-header"><span style="font-size:16px">📦</span><span class="card-title">Template VM</span></div>
+            <div class="card-body">
+              <div class="template-grid" id="session-template-grid"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span style="font-size:16px">🎓</span><span class="card-title">Détails de la session</span></div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label>Nom du cours</label>
+                  <input type="text" id="sess-name" placeholder="DevOps Avancé — Module 3" />
+                </div>
+                <div class="form-group">
+                  <label>Classe</label>
+                  <select id="sess-class">
+                    <option>E1 — 1ère année</option>
+                    <option>E2 — 2ème année</option>
+                    <option>E3 — 3ème année</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid three">
+                <div class="form-group">
+                  <label>Nombre d'étudiants</label>
+                  <input type="number" id="sess-count" min="1" max="30" value="12" oninput="updateSessionCost()" />
+                </div>
+                <div class="form-group">
+                  <label>Date de début</label>
+                  <input type="date" id="sess-start" />
+                </div>
+                <div class="form-group">
+                  <label>Date de fin</label>
+                  <input type="date" id="sess-end" oninput="updateSessionCost()" />
+                </div>
+              </div>
+              <div id="sess-cost-preview" style="padding:14px;background:var(--surface2);border-radius:8px;margin-bottom:16px">
+                <div class="flex gap-16">
+                  <div>
+                    <div style="font-size:11px;color:var(--muted)">Machines à créer</div>
+                    <div style="font-size:20px;font-weight:700" id="sess-vm-count">12 VMs</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--muted)">Coût estimé total</div>
+                    <div style="font-size:20px;font-weight:700;color:var(--amber)" id="sess-cost">CHF 0.00</div>
+                  </div>
+                  <div>
+                    <div style="font-size:11px;color:var(--muted)">Durée</div>
+                    <div style="font-size:20px;font-weight:700" id="sess-duration">—</div>
+                  </div>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="submitSession()">🚀 Lancer la session pour toute la classe</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mes sessions formateur -->
+        <div class="page" id="page-mysessions">
+          <div class="section-header">
+            <div class="section-title">Mes sessions de cours</div>
+          </div>
+          <div id="mysessions-list"></div>
+        </div>
+
+        <!-- ══ VALIDATEUR PAGES ══ -->
+
+        <!-- Approbations en attente -->
+        <div class="page" id="page-approvals">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Demandes en attente</div>
+              <div class="section-sub">Approuver ou refuser les demandes de VM</div>
+            </div>
+            <div class="flex gap-8">
+              <span class="badge badge-pending" style="font-size:13px;padding:6px 12px" id="approval-count">0 en attente</span>
+            </div>
+          </div>
+          <div id="approvals-list"></div>
+        </div>
+
+        <!-- Toutes les VMs (admin) -->
+        <div class="page" id="page-allvms">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Toutes les machines actives</div>
+              <div class="section-sub">Vue globale de l'infrastructure</div>
+            </div>
+            <button class="btn btn-sm" onclick="refreshVMs()">🔄 Actualiser</button>
+          </div>
+          <div class="stats-grid" id="allvms-stats"></div>
+          <div class="vm-grid" id="allvms-grid"></div>
+        </div>
+
+        <!-- Monitoring -->
+        <div class="page" id="page-monitoring">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Monitoring — Prometheus + Grafana</div>
+              <div class="section-sub">Métriques en temps réel de l'infrastructure</div>
+            </div>
+            <button class="btn btn-sm" onclick="refreshMetrics()">🔄 Actualiser</button>
+          </div>
+          <div id="monitoring-content"></div>
+        </div>
+
+        <!-- Dashboard coûts -->
+        <div class="page" id="page-costs">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Tableau de bord coûts</div>
+              <div class="section-sub">Consommation Infomaniak en CHF par classe</div>
+            </div>
+          </div>
+          <div id="costs-content"></div>
+        </div>
+
+        <!-- Documentation & ADRs -->
+        <div class="page" id="page-docs">
+          <div class="section-header">
+            <div>
+              <div class="section-title">Documentation & Architecture</div>
+              <div class="section-sub">ADRs, runbook, guides utilisateur</div>
+            </div>
+          </div>
+          <div id="docs-content"></div>
+        </div>
+
+      </div><!-- /pages -->
+    </div><!-- /main-area -->
+  </div><!-- /app-inner -->
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+<div id="modal-container"></div>
+<div id="toast-container"></div>
+
+<script>
+/* ══════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════ */
+const STATE = {
+  role: null,
+  user: null,
+  selectedTemplate: null,
+  sessionTemplate: null,
+  requests: [],
+  sessions: [],
+  allVMs: [],
+  notifications: [],
+};
+
+const USERS = {
+  student: { name: 'Alice Martin', email: 'alice.martin@git.ch', initials: 'AM', role: 'Étudiant', class: 'E2', avatarBg: 'var(--accent-dim)', avatarColor: 'var(--accent)' },
+  teacher: { name: 'Pierre Dupont', email: 'pierre.dupont@git.ch', initials: 'PD', role: 'Formateur', class: 'E1/E2', avatarBg: 'var(--green-dim)', avatarColor: 'var(--green)' },
+  validator: { name: 'Admin GIT', email: 'admin@git.ch', initials: 'AG', role: 'Validateur', class: '—', avatarBg: 'var(--amber-dim)', avatarColor: 'var(--amber)' },
+};
+
+const TEMPLATES = [
+  {
+    id: 'linux-admin',
+    name: 'Linux Admin',
+    icon: '🐧',
+    iconBg: 'var(--accent-dim)',
+    desc: 'Ubuntu 22.04 avec outils d\'administration réseau et système',
+    tools: ['vim', 'git', 'nginx', 'htop', 'nmap'],
+    flavor: 'a1-ram2-disk20-perf1',
+    cpu: '2 vCPU', ram: '2 GB', disk: '20 GB',
+    hourly: 0.05,
+  },
+  {
+    id: 'dev-web',
+    name: 'Dev Web',
+    icon: '🌐',
+    iconBg: 'var(--green-dim)',
+    desc: 'Ubuntu 22.04 avec Node.js, Python et Docker pré-installés',
+    tools: ['Node 20', 'Python 3.11', 'Docker', 'git', 'npm'],
+    flavor: 'a2-ram4-disk40-perf1',
+    cpu: '2 vCPU', ram: '4 GB', disk: '40 GB',
+    hourly: 0.09,
+  },
+  {
+    id: 'data-science',
+    name: 'Data Science',
+    icon: '🔬',
+    iconBg: 'var(--purple-dim)',
+    desc: 'Ubuntu 22.04 avec Python, Jupyter Notebook et librairies ML',
+    tools: ['Python 3.11', 'Jupyter', 'pandas', 'scikit-learn', 'numpy'],
+    flavor: 'a4-ram8-disk60-perf1',
+    cpu: '4 vCPU', ram: '8 GB', disk: '60 GB',
+    hourly: 0.18,
+  },
+  {
+    id: 'devops',
+    name: 'DevOps Lab',
+    icon: '⚙️',
+    iconBg: 'var(--amber-dim)',
+    desc: 'Ubuntu 22.04 avec Kubernetes, Terraform et CI/CD tools',
+    tools: ['kubectl', 'terraform', 'ansible', 'Docker', 'helm'],
+    flavor: 'a4-ram8-disk80-perf1',
+    cpu: '4 vCPU', ram: '8 GB', disk: '80 GB',
+    hourly: 0.22,
+  },
+];
+
+// Seed data
+function seedData() {
+  STATE.requests = [
+    { id: 'r001', userId: 'student', userName: 'Alice Martin', email: 'alice.martin@git.ch', templateId: 'linux-admin', course: 'Réseaux & Sécu — Module 2', start: '2026-06-20', end: '2026-06-30', status: 'running', vmId: 'vm-abc123', ip: '185.16.45.201', submittedAt: '2026-06-19T09:12:00', approvedAt: '2026-06-19T10:05:00', reason: 'TP Ansible', class: 'E2', sshKey: 'ssh-rsa AAAAB3NzaC1yc2EA...' },
+    { id: 'r002', userId: 'student', userName: 'Bob Renard', email: 'bob.renard@git.ch', templateId: 'data-science', course: 'ML Fondamentaux', start: '2026-06-22', end: '2026-07-05', status: 'pending', vmId: null, ip: null, submittedAt: '2026-06-21T14:30:00', approvedAt: null, reason: 'Projet final', class: 'E3', sshKey: 'ssh-rsa AAAAB3NzaC1yc2EB...' },
+    { id: 'r003', userId: 'student', userName: 'Alice Martin', email: 'alice.martin@git.ch', templateId: 'dev-web', course: 'Développement Web', start: '2026-06-10', end: '2026-06-18', status: 'destroyed', vmId: null, ip: null, submittedAt: '2026-06-09T08:00:00', approvedAt: '2026-06-09T09:00:00', reason: '', class: 'E2', sshKey: 'ssh-rsa AAAAB3NzaC1yc2EC...' },
+    { id: 'r004', userId: 'teacher', userName: 'Marie Leclerc', email: 'marie.leclerc@git.ch', templateId: 'dev-web', course: 'React Avancé', start: '2026-06-24', end: '2026-06-28', status: 'pending', vmId: null, ip: null, submittedAt: '2026-06-23T11:00:00', approvedAt: null, reason: 'Sprint frontend', class: 'E2', sshKey: 'ssh-rsa AAAAB3NzaC1yc2ED...' },
+    { id: 'r005', userId: 'teacher', userName: 'Camille Noir', email: 'camille.noir@git.ch', templateId: 'devops', course: 'DevOps & CI/CD', start: '2026-06-25', end: '2026-06-26', status: 'pending', vmId: null, ip: null, submittedAt: '2026-06-24T08:45:00', approvedAt: null, reason: 'Demo hackathon', class: 'E1', sshKey: 'ssh-rsa AAAAB3NzaC1yc2EE...' },
+  ];
+
+  STATE.allVMs = [
+    { id: 'vm-abc123', name: 'linux-e2-alice-01', template: 'linux-admin', status: 'running', ip: '185.16.45.201', cpu: 34, ram: 61, disk: 22, user: 'alice.martin@git.ch', class: 'E2', end: '2026-06-30', created: '2026-06-19T10:15:00' },
+    { id: 'vm-def456', name: 'data-e3-session-01', template: 'data-science', status: 'running', ip: '185.16.45.202', cpu: 78, ram: 82, disk: 45, user: 'groupe-e3@git.ch', class: 'E3', end: '2026-06-26', created: '2026-06-20T09:00:00' },
+    { id: 'vm-ghi789', name: 'devops-e1-lab-01', template: 'devops', status: 'provisioning', ip: null, cpu: 0, ram: 0, disk: 0, user: 'pierre.dupont@git.ch', class: 'E1', end: '2026-06-28', created: '2026-06-24T08:00:00' },
+    { id: 'vm-jkl012', name: 'web-e2-session-02', template: 'dev-web', status: 'stopped', ip: '185.16.45.204', cpu: 0, ram: 0, disk: 30, user: 'groupe-e2@git.ch', class: 'E2', end: '2026-06-25', created: '2026-06-18T14:00:00' },
+  ];
+
+  STATE.sessions = [
+    { id: 's001', name: 'DevOps Avancé — Module 3', template: 'devops', class: 'E1', count: 15, start: '2026-06-20', end: '2026-06-26', status: 'running', cost: 42.30 },
+    { id: 's002', name: 'Data Science Fondamentaux', template: 'data-science', class: 'E3', count: 18, start: '2026-06-10', end: '2026-06-20', status: 'destroyed', cost: 116.64 },
+  ];
+
+  STATE.notifications = [
+    { id: 'n1', type: 'success', title: 'VM approuvée', body: 'Votre demande linux-admin pour Réseaux & Sécu a été approuvée', time: 'il y a 2h', read: false },
+    { id: 'n2', type: 'info', title: 'Expiration dans 48h', body: 'Votre VM linux-e2-alice-01 expire le 30 juin à 23:59', time: 'il y a 5h', read: false },
+    { id: 'n3', type: 'success', title: 'VM détruite', body: 'La VM dev-web-alice-01 a été détruite automatiquement à sa date de fin', time: 'il y a 6j', read: true },
+  ];
+}
+
+/* ══════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════ */
+function login(role) {
+  STATE.role = role;
+  STATE.user = USERS[role];
+  seedData();
+  document.getElementById('login-screen').style.display = 'none';
+  const app = document.getElementById('app');
+  app.classList.add('show');
+  setupNav();
+  setupUserChip();
+  navigateTo(getDefaultPage(role));
+  toast('✅ Connecté via Microsoft Entra ID', 'success');
+}
+
+function logout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app').classList.remove('show');
+  STATE.role = null;
+  STATE.selectedTemplate = null;
+  STATE.sessionTemplate = null;
+}
+
+function getDefaultPage(role) {
+  if (role === 'student') return 'dashboard';
+  if (role === 'teacher') return 'dashboard';
+  if (role === 'validator') return 'approvals';
+  return 'dashboard';
+}
+
+/* ══════════════════════════════════════════════
+   NAV
+══════════════════════════════════════════════ */
+const NAV_CONFIG = {
+  student: [
+    { id: 'dashboard', label: 'Tableau de bord', icon: '📊' },
+    { id: 'request', label: 'Demander une VM', icon: '➕' },
+    { id: 'myvms', label: 'Mes machines', icon: '🖥️' },
+    { id: 'mystatus', label: 'Suivi demandes', icon: '📋' },
+    { id: 'docs', label: 'Documentation', icon: '📖' },
+  ],
+  teacher: [
+    { id: 'dashboard', label: 'Tableau de bord', icon: '📊' },
+    { id: 'session', label: 'Nouvelle session', icon: '🚀' },
+    { id: 'mysessions', label: 'Mes sessions', icon: '📋' },
+    { id: 'myvms', label: 'VMs actives', icon: '🖥️' },
+    { id: 'docs', label: 'Documentation', icon: '📖' },
+  ],
+  validator: [
+    { id: 'approvals', label: 'Approbations', icon: '✅', badge: () => STATE.requests.filter(r => r.status === 'pending').length },
+    { id: 'allvms', label: 'Toutes les VMs', icon: '🖥️' },
+    { id: 'monitoring', label: 'Monitoring', icon: '📈' },
+    { id: 'costs', label: 'Coûts', icon: '💰' },
+    { id: 'docs', label: 'Architecture', icon: '📐' },
+  ],
+};
+
+function setupNav() {
+  const nav = document.getElementById('sidebar-nav');
+  const items = NAV_CONFIG[STATE.role] || [];
+  nav.innerHTML = items.map(item => {
+    const badge = item.badge ? item.badge() : 0;
+    return `<div class="nav-item" id="nav-${item.id}" onclick="navigateTo('${item.id}')">
+      <span class="nav-icon">${item.icon}</span>
+      ${item.label}
+      ${badge > 0 ? `<span class="nav-badge">${badge}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function setupUserChip() {
+  const u = STATE.user;
+  document.getElementById('nav-name').textContent = u.name;
+  document.getElementById('nav-role').textContent = u.role;
+  const av = document.getElementById('nav-avatar');
+  av.textContent = u.initials;
+  av.style.background = u.avatarBg;
+  av.style.color = u.avatarColor;
+}
+
+function navigateTo(pageId) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + pageId);
+  if (navEl) navEl.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + pageId);
+  if (page) page.classList.add('active');
+  renderPage(pageId);
+  updateTopbar(pageId);
+}
+
+function updateTopbar(pageId) {
+  const titles = {
+    dashboard: 'Tableau de bord', request: 'Demander une VM', myvms: 'Mes machines virtuelles',
+    mystatus: 'Suivi des demandes', session: 'Nouvelle session de cours', mysessions: 'Mes sessions',
+    approvals: 'Demandes en attente', allvms: 'Toutes les machines', monitoring: 'Monitoring Prometheus/Grafana',
+    costs: 'Tableau de bord coûts', docs: 'Documentation & Architecture',
+  };
+  document.getElementById('topbar-title').textContent = titles[pageId] || 'LabCloud';
+
+  const actions = {
+    myvms: '<button class="btn btn-sm" onclick="navigateTo(\'request\')">➕ Demander une VM</button>',
+    approvals: `<button class="btn btn-sm" onclick="refreshApprovals()">🔄 Actualiser</button>`,
+    allvms: '<span class="text-sm text-muted">⚡ Live · Infomaniak dc4-a</span>',
+    monitoring: '<a href="https://grafana.example.com" target="_blank" class="btn btn-sm">↗ Ouvrir Grafana</a>',
+  };
+  document.getElementById('topbar-actions').innerHTML = actions[pageId] || '';
+}
+
+/* ══════════════════════════════════════════════
+   RENDER PAGES
+══════════════════════════════════════════════ */
+function renderPage(pageId) {
+  const fn = {
+    dashboard: renderDashboard,
+    request: renderRequest,
+    myvms: renderMyVMs,
+    mystatus: renderMyStatus,
+    session: renderSession,
+    mysessions: renderMySessions,
+    approvals: renderApprovals,
+    allvms: renderAllVMs,
+    monitoring: renderMonitoring,
+    costs: renderCosts,
+    docs: renderDocs,
+  };
+  if (fn[pageId]) fn[pageId]();
+}
+
+/* ── DASHBOARD ── */
+function renderDashboard() {
+  const role = STATE.role;
+  const myReqs = STATE.requests.filter(r => role === 'student' ? r.userId === 'student' : r.userId === 'teacher');
+  const running = myReqs.filter(r => r.status === 'running').length;
+  const pending = myReqs.filter(r => r.status === 'pending').length;
+
+  const stats = role === 'validator'
+    ? [
+        { label: 'VMs actives', value: STATE.allVMs.filter(v=>v.status==='running').length, color: 'var(--green)', sub: 'sur Infomaniak' },
+        { label: 'En attente', value: STATE.requests.filter(r=>r.status==='pending').length, color: 'var(--amber)', sub: 'à valider' },
+        { label: 'Coût du mois', value: 'CHF 218', color: 'var(--accent)', sub: 'juin 2026' },
+        { label: 'Étudiants actifs', value: 47, color: 'var(--purple)', sub: 'connectés ce mois' },
+      ]
+    : [
+        { label: 'VMs actives', value: running, color: 'var(--green)', sub: 'en fonctionnement' },
+        { label: 'En attente', value: pending, color: 'var(--amber)', sub: 'validation requise' },
+        { label: 'Total demandes', value: myReqs.length, color: 'var(--accent)', sub: 'depuis le début' },
+        { label: 'Classe', value: STATE.user.class, color: 'var(--purple)', sub: 'groupe d\'isolation' },
+      ];
+
+  document.getElementById('dash-stats').innerHTML = stats.map(s => `
+    <div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value" style="color:${s.color}">${s.value}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>`).join('');
+
+  const recentReqs = myReqs.slice(0, 4);
+  document.getElementById('dash-requests').innerHTML = recentReqs.length
+    ? `<div style="display:flex;flex-direction:column;gap:8px">` + recentReqs.map(r => {
+        const t = TEMPLATES.find(t=>t.id===r.templateId);
+        return `<div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--surface2);border-radius:8px">
+          <span style="font-size:18px">${t?.icon||'🖥️'}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r.course}</div>
+            <div class="text-muted text-sm">${t?.name} · ${r.start} → ${r.end}</div>
+          </div>
+          <span class="badge badge-${r.status}">${badgeLabel(r.status)}</span>
+        </div>`;
+      }).join('') + `</div>`
+    : `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Aucune demande</div><div class="empty-desc"><a href="#" onclick="navigateTo('request')" style="color:var(--accent)">Demander votre première VM →</a></div></div>`;
+
+  const notifs = STATE.notifications.slice(0, 4);
+  document.getElementById('dash-notifs').innerHTML = `<div class="notif-list">` + notifs.map(n => `
+    <div class="notif-item${n.read?'':' unread'}">
+      <div class="notif-icon" style="background:${n.type==='success'?'var(--green-dim)':n.type==='info'?'var(--accent-dim)':'var(--red-dim)'}">
+        ${n.type==='success'?'✅':n.type==='info'?'ℹ️':'⚠️'}
+      </div>
+      <div class="notif-text">
+        <div class="notif-title">${n.title}</div>
+        <div class="notif-sub">${n.body}</div>
+      </div>
+      <div class="notif-time">${n.time}</div>
+    </div>`).join('') + `</div>`;
+}
+
+/* ── REQUEST ── */
+function renderRequest() {
+  renderTemplateGrid('template-grid', (t) => {
+    STATE.selectedTemplate = t;
+    updateCostPreview();
+  });
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('req-start').value = today;
+  const end = new Date(); end.setDate(end.getDate()+7);
+  document.getElementById('req-end').value = end.toISOString().split('T')[0];
+  document.getElementById('req-start').oninput = updateCostPreview;
+  document.getElementById('req-end').oninput = updateCostPreview;
+}
+
+function renderTemplateGrid(containerId, onSelect) {
+  document.getElementById(containerId).innerHTML = TEMPLATES.map(t => `
+    <div class="template-card${STATE.selectedTemplate?.id===t.id?' selected':''}" id="tpl-${containerId}-${t.id}" onclick="selectTemplate('${t.id}','${containerId}')">
+      <div class="template-icon" style="background:${t.iconBg}">${t.icon}</div>
+      <div class="template-name">${t.name}</div>
+      <div class="template-desc">${t.desc}</div>
+      <div class="template-specs">
+        <span class="spec-tag">💻 ${t.cpu}</span>
+        <span class="spec-tag">🧠 ${t.ram}</span>
+        <span class="spec-tag">💾 ${t.disk}</span>
+        <span class="spec-tag">CHF ${t.hourly}/h</span>
+      </div>
+    </div>`).join('');
+}
+
+function selectTemplate(tplId, containerId) {
+  STATE.selectedTemplate = TEMPLATES.find(t=>t.id===tplId);
+  document.querySelectorAll(`[id^=tpl-${containerId}]`).forEach(el => el.classList.remove('selected'));
+  document.getElementById(`tpl-${containerId}-${tplId}`)?.classList.add('selected');
+  updateCostPreview();
+  updateSessionCost();
+}
+
+function updateCostPreview() {
+  const t = STATE.selectedTemplate;
+  const start = document.getElementById('req-start')?.value;
+  const end = document.getElementById('req-end')?.value;
+  const preview = document.getElementById('req-cost-preview');
+  if (!preview) return;
+  if (t && start && end) {
+    const days = Math.max(0, (new Date(end)-new Date(start))/86400000);
+    const hours = days * 24;
+    const cost = (t.hourly * hours).toFixed(2);
+    document.getElementById('req-cost-val').textContent = `CHF ${cost}`;
+    document.getElementById('req-cost-detail').textContent = `${days} jours · ${hours}h · CHF ${t.hourly}/h`;
+    preview.style.display = 'block';
+  } else {
+    preview.style.display = 'none';
+  }
+}
+
+function submitRequest() {
+  if (!STATE.selectedTemplate) { toast('⚠️ Sélectionnez un template', 'error'); return; }
+  const start = document.getElementById('req-start')?.value;
+  const end = document.getElementById('req-end')?.value;
+  const course = document.getElementById('req-course')?.value;
+  const sshKey = document.getElementById('req-ssh')?.value;
+  if (!start || !end) { toast('⚠️ Renseignez les dates', 'error'); return; }
+  if (!course) { toast('⚠️ Renseignez le cours', 'error'); return; }
+  if (!sshKey) { toast('⚠️ Renseignez votre clé SSH publique', 'error'); return; }
+  if (new Date(end) <= new Date(start)) { toast('⚠️ La date de fin doit être après la date de début', 'error'); return; }
+
+  const id = 'r' + Date.now();
+  const newReq = {
+    id, userId: STATE.role, userName: STATE.user.name, email: STATE.user.email,
+    templateId: STATE.selectedTemplate.id, course, start, end, status: 'pending',
+    vmId: null, ip: null, submittedAt: new Date().toISOString(), approvedAt: null,
+    reason: document.getElementById('req-reason')?.value || '', class: STATE.user.class, sshKey,
+  };
+  STATE.requests.unshift(newReq);
+  STATE.notifications.unshift({ id: 'n'+Date.now(), type: 'info', title: 'Demande soumise', body: `Votre demande ${STATE.selectedTemplate.name} pour ${course} est en attente`, time: 'à l\'instant', read: false });
+  toast('✅ Demande soumise — en attente de validation', 'success');
+  showModal('📧 Email envoyé au validateur', `
+    <p style="margin-bottom:12px;color:var(--muted)">Un email a été envoyé à l'équipe administrative.</p>
+    <div style="background:var(--surface2);border-radius:8px;padding:14px;font-size:12px;">
+      <div><strong>Demandeur :</strong> ${STATE.user.name}</div>
+      <div><strong>Template :</strong> ${STATE.selectedTemplate.name}</div>
+      <div><strong>Période :</strong> ${start} → ${end}</div>
+      <div><strong>Cours :</strong> ${course}</div>
+      <div style="margin-top:8px;color:var(--muted)">Vous recevrez une notification dès validation.</div>
+    </div>
+  `);
+  STATE.selectedTemplate = null;
+  setTimeout(() => navigateTo('mystatus'), 2000);
+}
+
+/* ── MY VMs ── */
+function renderMyVMs() {
+  const myVMs = STATE.allVMs.filter(v => {
+    if (STATE.role === 'student') return v.user === STATE.user.email;
+    if (STATE.role === 'teacher') return true;
+    return true;
+  });
+  const grid = document.getElementById('myvms-grid');
+  if (!myVMs.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🖥️</div><div class="empty-title">Aucune machine active</div><div class="empty-desc"><a href="#" onclick="navigateTo('request')" style="color:var(--accent)">Demander votre première VM →</a></div></div>`;
+    return;
+  }
+  grid.innerHTML = myVMs.map(vm => vmCard(vm)).join('');
+}
+
+function vmCard(vm) {
+  const t = TEMPLATES.find(t=>t.id===vm.template);
+  return `<div class="vm-card ${vm.status}">
+    <div class="vm-header">
+      <div>
+        <div class="vm-name">${vm.name}</div>
+        <div class="vm-template">${t?.name||vm.template}</div>
+      </div>
+      <span class="badge badge-${vm.status}">${badgeLabel(vm.status)}</span>
+    </div>
+    ${vm.status === 'running' ? `<div class="vm-metrics">
+      <div class="metric"><div class="metric-val" style="color:var(--accent)">${vm.cpu}%</div><div class="metric-label">CPU</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--green)">${vm.ram}%</div><div class="metric-label">RAM</div></div>
+      <div class="metric"><div class="metric-val" style="color:var(--amber)">${vm.disk}%</div><div class="metric-label">Disk</div></div>
+    </div>` : vm.status === 'provisioning' ? `<div style="text-align:center;padding:16px 0;color:var(--purple)">⚙️ Provisioning en cours...<div class="progress" style="margin-top:8px"><div class="progress-fill progress-cpu pulse" style="width:60%;background:var(--purple)"></div></div></div>` : ''}
+    <div class="vm-info">
+      ${vm.ip ? `<div class="vm-info-row"><span>IP</span><span style="font-family:monospace">${vm.ip}</span></div>` : ''}
+      <div class="vm-info-row"><span>Classe</span><span>${vm.class}</span></div>
+      <div class="vm-info-row"><span>Expire</span><span>${vm.end}</span></div>
+      <div class="vm-info-row"><span>Créée</span><span>${new Date(vm.created).toLocaleDateString('fr-CH')}</span></div>
+    </div>
+    <div class="vm-actions">
+      ${vm.status === 'running' && vm.ip ? `<button class="btn btn-sm btn-success" onclick="showSSH('${vm.id}')">🔐 SSH</button>` : ''}
+      ${vm.status === 'running' ? `<button class="btn btn-sm" onclick="showMonitorVM('${vm.id}')">📈 Stats</button>` : ''}
+      ${STATE.role === 'validator' ? `<button class="btn btn-sm btn-danger" onclick="destroyVM('${vm.id}')">💥 Détruire</button>` : ''}
+    </div>
+  </div>`;
+}
+
+function showSSH(vmId) {
+  const vm = STATE.allVMs.find(v=>v.id===vmId);
+  const t = TEMPLATES.find(t=>t.id===vm?.template);
+  showModal('🔐 Accès SSH', `
+    <p style="margin-bottom:12px;font-size:12px;color:var(--muted)">Connexion sécurisée — authentification par clé uniquement</p>
+    <div class="terminal">
+      <div><span class="prompt">$</span> <span class="cmd">ssh student@${vm?.ip}</span></div>
+      <div class="out">Welcome to Ubuntu 22.04.3 LTS (GNU/Linux 5.15.0-91-generic x86_64)</div>
+      <div class="out">LabCloud — Geneva Institute of Technology</div>
+      <div class="out">VM: ${vm?.name} | Template: ${t?.name} | Expire: ${vm?.end}</div>
+      <div style="margin-top:8px"><span class="prompt">student@${vm?.name}:~$</span> <span class="cmd">whoami</span></div>
+      <div class="out">student</div>
+      <div style="margin-top:8px"><span class="prompt">student@${vm?.name}:~$</span> ${t?.tools?.[0] ? `<span class="cmd">${t.tools[0]} --version</span>` : ''}</div>
+      ${t?.tools?.[0] === 'vim' ? '<div class="out">VIM - Vi IMproved 9.0</div>' : ''}
+      ${t?.tools?.[0] === 'Node 20' ? '<div class="out">v20.11.0</div>' : ''}
+      ${t?.tools?.[0] === 'Python 3.11' ? '<div class="out">Python 3.11.7</div>' : ''}
+      <div style="margin-top:8px"><span class="prompt">student@${vm?.name}:~$</span> <span class="cursor"></span></div>
+    </div>
+    <div style="margin-top:12px;padding:10px;background:var(--surface2);border-radius:8px;font-size:12px;color:var(--muted)">
+      <strong>Commande :</strong> <code style="color:var(--accent)">ssh -i ~/.ssh/id_rsa student@${vm?.ip}</code>
+    </div>
+  `);
+}
+
+function showMonitorVM(vmId) {
+  const vm = STATE.allVMs.find(v=>v.id===vmId);
+  showModal('📈 Métriques — ' + vm?.name, `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px">
+      <div class="stat-card"><div class="stat-label">CPU</div><div class="stat-value" style="color:var(--accent)">${vm?.cpu}%</div></div>
+      <div class="stat-card"><div class="stat-label">RAM</div><div class="stat-value" style="color:var(--green)">${vm?.ram}%</div></div>
+      <div class="stat-card"><div class="stat-label">Disk</div><div class="stat-value" style="color:var(--amber)">${vm?.disk}%</div></div>
+    </div>
+    <div class="grafana-panel">
+      <div class="grafana-title">CPU — 30 dernières minutes</div>
+      <div class="chart-bars" id="mini-chart"></div>
+    </div>
+    <script>
+      const bars = document.getElementById('mini-chart');
+      if(bars) {
+        const vals = [${Array.from({length:30},()=>Math.floor(20+Math.random()*60)).join(',')}];
+        bars.innerHTML = vals.map(v=>\`<div class="bar" style="height:\${v}%;background:var(--accent);opacity:0.7"></div>\`).join('');
+      }
+    <\/script>
+  `);
+}
+
+function destroyVM(vmId) {
+  if (!confirm('Détruire définitivement cette VM ?')) return;
+  const vm = STATE.allVMs.find(v=>v.id===vmId);
+  if (vm) {
+    vm.status = 'destroyed';
+    STATE.allVMs = STATE.allVMs.filter(v=>v.id!==vmId);
+    toast('💥 VM détruite — OpenTofu destroy exécuté', 'success');
+    renderAllVMs();
+    setupNav();
+  }
+}
+
+/* ── MY STATUS ── */
+function renderMyStatus() {
+  const myReqs = STATE.requests.filter(r => STATE.role === 'student' ? r.userId === 'student' : r.userId === 'teacher');
+  const tbody = document.getElementById('mystatus-body');
+  if (!myReqs.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Aucune demande</div></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = myReqs.map(r => {
+    const t = TEMPLATES.find(t=>t.id===r.templateId);
+    return `<tr>
+      <td><span style="font-family:monospace;font-size:11px;color:var(--muted)">${r.id}</span></td>
+      <td><span style="margin-right:6px">${t?.icon}</span>${t?.name}</td>
+      <td>${r.course||'—'}</td>
+      <td style="font-size:12px">${r.start} → ${r.end}</td>
+      <td><span class="badge badge-${r.status}">${badgeLabel(r.status)}</span></td>
+      <td>
+        ${r.status==='running'&&r.ip?`<button class="btn btn-sm btn-success" onclick="showSSH('${r.vmId}')">🔐 SSH</button>`:
+          r.status==='pending'?`<span class="text-muted text-sm">En attente...</span>`:'—'}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── SESSION FORMATEUR ── */
+function renderSession() {
+  const today = new Date().toISOString().split('T')[0];
+  const end = new Date(); end.setDate(end.getDate()+7);
+  setTimeout(() => {
+    if (document.getElementById('sess-start')) {
+      document.getElementById('sess-start').value = today;
+      document.getElementById('sess-end').value = end.toISOString().split('T')[0];
+      document.getElementById('sess-end').oninput = updateSessionCost;
+      document.getElementById('sess-count').oninput = updateSessionCost;
+    }
+  }, 50);
+
+  document.getElementById('session-template-grid').innerHTML = TEMPLATES.map(t => `
+    <div class="template-card${STATE.sessionTemplate?.id===t.id?' selected':''}" id="tpl-session-template-grid-${t.id}" onclick="selectSessionTemplate('${t.id}')">
+      <div class="template-icon" style="background:${t.iconBg}">${t.icon}</div>
+      <div class="template-name">${t.name}</div>
+      <div class="template-desc">${t.desc}</div>
+      <div class="template-specs">
+        <span class="spec-tag">💻 ${t.cpu}</span>
+        <span class="spec-tag">🧠 ${t.ram}</span>
+        <span class="spec-tag">💾 ${t.disk}</span>
+        <span class="spec-tag">CHF ${t.hourly}/h/VM</span>
+      </div>
+    </div>`).join('');
+}
+
+function selectSessionTemplate(tplId) {
+  STATE.sessionTemplate = TEMPLATES.find(t=>t.id===tplId);
+  document.querySelectorAll('[id^=tpl-session-template-grid]').forEach(el => el.classList.remove('selected'));
+  document.getElementById(`tpl-session-template-grid-${tplId}`)?.classList.add('selected');
+  updateSessionCost();
+}
+
+function updateSessionCost() {
+  const t = STATE.sessionTemplate;
+  const count = parseInt(document.getElementById('sess-count')?.value)||0;
+  const start = document.getElementById('sess-start')?.value;
+  const end = document.getElementById('sess-end')?.value;
+  document.getElementById('sess-vm-count').textContent = `${count} VM${count>1?'s':''}`;
+  if (t && start && end) {
+    const days = Math.max(0, (new Date(end)-new Date(start))/86400000);
+    const cost = (t.hourly * days * 24 * count).toFixed(2);
+    document.getElementById('sess-cost').textContent = `CHF ${cost}`;
+    document.getElementById('sess-duration').textContent = `${days} jours`;
+  }
+}
+
+function submitSession() {
+  if (!STATE.sessionTemplate) { toast('⚠️ Sélectionnez un template', 'error'); return; }
+  const name = document.getElementById('sess-name')?.value;
+  const cls = document.getElementById('sess-class')?.value;
+  const count = parseInt(document.getElementById('sess-count')?.value)||0;
+  const start = document.getElementById('sess-start')?.value;
+  const end = document.getElementById('sess-end')?.value;
+  if (!name || !count || !start || !end) { toast('⚠️ Remplissez tous les champs', 'error'); return; }
+
+  const id = 's' + Date.now();
+  STATE.sessions.unshift({ id, name, template: STATE.sessionTemplate.id, class: cls.split('—')[0].trim(), count, start, end, status: 'pending', cost: 0 });
+
+  for (let i = 0; i < count; i++) {
+    const reqId = 'r' + Date.now() + i;
+    STATE.requests.unshift({ id: reqId, userId: 'teacher', userName: STATE.user.name, email: STATE.user.email, templateId: STATE.sessionTemplate.id, course: name, start, end, status: 'pending', vmId: null, ip: null, submittedAt: new Date().toISOString(), approvedAt: null, class: cls.split('—')[0].trim(), sshKey: '' });
+  }
+
+  toast(`✅ Session créée — ${count} demandes soumises en attente de validation`, 'success');
+  showModal('🚀 Session soumise', `
+    <div class="timeline">
+      <div class="timeline-item"><div class="timeline-dot done">✓</div><div class="timeline-content"><div class="timeline-title">Demandes créées</div><div class="timeline-detail">${count} demandes générées pour ${name}</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot active">⏳</div><div class="timeline-content"><div class="timeline-title">En attente de validation</div><div class="timeline-detail">L'administrateur va recevoir une notification groupée</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot pending">3</div><div class="timeline-content"><div class="timeline-title">Provisioning OpenTofu</div><div class="timeline-detail">Ansible configurera ${STATE.sessionTemplate.name} sur chaque VM</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot pending">4</div><div class="timeline-content"><div class="timeline-title">Notification étudiants</div><div class="timeline-detail">Chaque étudiant recevra ses identifiants SSH par email</div></div></div>
+    </div>
+  `);
+  STATE.sessionTemplate = null;
+  setupNav();
+}
+
+function renderMySessions() {
+  const list = document.getElementById('mysessions-list');
+  if (!STATE.sessions.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🎓</div><div class="empty-title">Aucune session</div><div class="empty-desc"><a href="#" onclick="navigateTo('session')" style="color:var(--accent)">Créer votre première session →</a></div></div>`;
+    return;
+  }
+  list.innerHTML = STATE.sessions.map(s => {
+    const t = TEMPLATES.find(t=>t.id===s.template);
+    return `<div class="card" style="margin-bottom:14px">
+      <div class="card-header">
+        <span style="font-size:18px">${t?.icon}</span>
+        <span class="card-title">${s.name}</span>
+        <span class="badge badge-${s.status==='running'?'running':s.status==='destroyed'?'destroyed':'pending'}" style="margin-left:auto">${badgeLabel(s.status)}</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+          <div><div class="stat-label">Classe</div><div style="font-weight:700">${s.class}</div></div>
+          <div><div class="stat-label">VMs</div><div style="font-weight:700">${s.count} machines</div></div>
+          <div><div class="stat-label">Période</div><div style="font-weight:700;font-size:12px">${s.start} → ${s.end}</div></div>
+          <div><div class="stat-label">Coût</div><div style="font-weight:700;color:var(--amber)">CHF ${s.cost.toFixed(2)}</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── APPROVALS (VALIDATOR) ── */
+function renderApprovals() {
+  refreshApprovals();
+}
+
+function refreshApprovals() {
+  const pending = STATE.requests.filter(r => r.status === 'pending');
+  document.getElementById('approval-count').textContent = `${pending.length} en attente`;
+  setupNav();
+
+  const list = document.getElementById('approvals-list');
+  if (!pending.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-title">Tout est à jour !</div><div class="empty-desc">Aucune demande en attente de validation</div></div>`;
+    return;
+  }
+  list.innerHTML = pending.map(r => {
+    const t = TEMPLATES.find(t=>t.id===r.templateId);
+    const days = Math.max(0, (new Date(r.end)-new Date(r.start))/86400000);
+    const cost = t ? (t.hourly * days * 24).toFixed(2) : '?';
+    return `<div class="approval-card" id="acard-${r.id}">
+      <div class="approval-header">
+        <div class="approval-user">
+          <div class="approval-avatar">${r.userName.split(' ').map(n=>n[0]).join('')}</div>
+          <div>
+            <div class="approval-name">${r.userName}</div>
+            <div class="approval-email">${r.email}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--muted)">Soumis</div>
+          <div style="font-size:12px">${new Date(r.submittedAt).toLocaleString('fr-CH')}</div>
+        </div>
+      </div>
+      <div class="approval-meta">
+        <div class="meta-item"><div class="meta-key">Template</div><div class="meta-val">${t?.icon} ${t?.name}</div></div>
+        <div class="meta-item"><div class="meta-key">Cours</div><div class="meta-val" style="font-size:12px">${r.course||'—'}</div></div>
+        <div class="meta-item"><div class="meta-key">Période</div><div class="meta-val" style="font-size:12px">${r.start} → ${r.end} (${days}j)</div></div>
+        <div class="meta-item"><div class="meta-key">Coût estimé</div><div class="meta-val" style="color:var(--amber)">CHF ${cost}</div></div>
+      </div>
+      ${r.reason?`<div style="font-size:12px;color:var(--muted);margin-bottom:12px">💬 ${r.reason}</div>`:''}
+      <div class="approval-actions">
+        <button class="btn btn-success" onclick="approveRequest('${r.id}')">✅ Approuver et provisionner</button>
+        <button class="btn btn-danger" onclick="refuseRequest('${r.id}')">❌ Refuser</button>
+        <button class="btn btn-ghost btn-sm" onclick="showApprovalDetail('${r.id}')">Détails</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function approveRequest(reqId) {
+  const req = STATE.requests.find(r=>r.id===reqId);
+  if (!req) return;
+  req.status = 'provisioning';
+  req.approvedAt = new Date().toISOString();
+
+  const vmId = 'vm-' + Math.random().toString(36).substr(2,8);
+  const t = TEMPLATES.find(t=>t.id===req.templateId);
+  const ip = `185.16.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+  req.vmId = vmId;
+  req.ip = ip;
+
+  toast('⚙️ Provisioning lancé — OpenTofu apply + Ansible...', 'info');
+
+  setTimeout(() => {
+    req.status = 'running';
+    const vmName = `${req.templateId}-${req.class?.toLowerCase()}-${req.userName.split(' ')[0].toLowerCase()}-01`;
+    STATE.allVMs.push({
+      id: vmId, name: vmName, template: req.templateId, status: 'running',
+      ip, cpu: Math.floor(10+Math.random()*30), ram: Math.floor(20+Math.random()*40), disk: Math.floor(10+Math.random()*30),
+      user: req.email, class: req.class||'E1', end: req.end, created: new Date().toISOString(),
+    });
+    STATE.notifications.unshift({ id: 'n'+Date.now(), type: 'success', title: 'VM prête !', body: `La VM ${vmName} est accessible à l'adresse ${ip}`, time: 'à l\'instant', read: false });
+    toast(`✅ VM ${vmName} prête — SSH disponible à ${ip}`, 'success');
+    refreshApprovals();
+    setupNav();
+  }, 3000);
+
+  document.getElementById('acard-' + reqId)?.remove();
+  document.getElementById('approval-count').textContent = `${STATE.requests.filter(r=>r.status==='pending').length - 1} en attente`;
+
+  showModal('⚙️ Provisioning en cours', `
+    <div class="timeline">
+      <div class="timeline-item"><div class="timeline-dot done">✓</div><div class="timeline-content"><div class="timeline-title">Demande approuvée</div><div class="timeline-detail">Email de notification envoyé à ${req.userName}</div><div class="timeline-time">maintenant</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot active">⚙️</div><div class="timeline-content"><div class="timeline-title">OpenTofu apply</div><div class="timeline-detail">Création VM ${t?.name} sur Infomaniak dc4-a — ${t?.flavor}</div><div class="timeline-time pulse">en cours...</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot pending">3</div><div class="timeline-content"><div class="timeline-title">Ansible playbook</div><div class="timeline-detail">Installation ${t?.tools?.join(', ')} + configuration SSH</div></div></div>
+      <div class="timeline-item"><div class="timeline-dot pending">4</div><div class="timeline-content"><div class="timeline-title">Notification SSH</div><div class="timeline-detail">Envoi IP et accès à ${req.email}</div></div></div>
+    </div>
+    <div style="margin-top:16px;padding:12px;background:var(--surface2);border-radius:8px;font-family:monospace;font-size:11px;color:var(--green)">
+      $ openstack_compute_instance_v2 "${t?.flavor}" → provisioning...<br>
+      $ ansible-playbook roles/${req.templateId}/main.yml<br>
+      → floating_ip: ${ip}
+    </div>
+  `);
+}
+
+function refuseRequest(reqId) {
+  const reason = prompt('Raison du refus (optionnel) :');
+  const req = STATE.requests.find(r=>r.id===reqId);
+  if (req) {
+    req.status = 'refused';
+    STATE.notifications.unshift({ id: 'n'+Date.now(), type: 'error', title: 'Demande refusée', body: reason||'Refusée par l\'administrateur', time: 'à l\'instant', read: false });
+  }
+  toast('❌ Demande refusée — email envoyé au demandeur', 'info');
+  refreshApprovals();
+}
+
+function showApprovalDetail(reqId) {
+  const req = STATE.requests.find(r=>r.id===reqId);
+  const t = TEMPLATES.find(t=>t.id===req?.templateId);
+  showModal('🔍 Détails de la demande', `
+    <div style="display:grid;gap:8px;font-size:13px">
+      <div class="vm-info-row flex"><span class="text-muted" style="width:120px">Demandeur</span><span>${req?.userName} (${req?.email})</span></div>
+      <div class="vm-info-row flex"><span class="text-muted" style="width:120px">Template</span><span>${t?.icon} ${t?.name} — ${t?.cpu} / ${t?.ram} / ${t?.disk}</span></div>
+      <div class="vm-info-row flex"><span class="text-muted" style="width:120px">Cours</span><span>${req?.course}</span></div>
+      <div class="vm-info-row flex"><span class="text-muted" style="width:120px">Période</span><span>${req?.start} → ${req?.end}</span></div>
+      <div class="vm-info-row flex"><span class="text-muted" style="width:120px">Classe</span><span>${req?.class}</span></div>
+      <div class="vm-info-row flex"><span class="text-muted" style="width:120px">Justification</span><span>${req?.reason||'—'}</span></div>
+      <div class="vm-info-row flex"><span class="text-muted" style="width:120px">Clé SSH</span><span style="font-family:monospace;font-size:11px;word-break:break-all">${req?.sshKey?.substring(0,50)||'—'}...</span></div>
+    </div>
+  `);
+}
+
+/* ── ALL VMs (VALIDATOR) ── */
+function renderAllVMs() {
+  const vms = STATE.allVMs;
+  const running = vms.filter(v=>v.status==='running').length;
+  document.getElementById('allvms-stats').innerHTML = [
+    { label: 'Actives', value: running, color: 'var(--green)' },
+    { label: 'En pause', value: vms.filter(v=>v.status==='stopped').length, color: 'var(--muted)' },
+    { label: 'Provisioning', value: vms.filter(v=>v.status==='provisioning').length, color: 'var(--purple)' },
+    { label: 'Total', value: vms.length, color: 'var(--accent)' },
+  ].map(s => `<div class="stat-card"><div class="stat-label">${s.label}</div><div class="stat-value" style="color:${s.color}">${s.value}</div></div>`).join('');
+  document.getElementById('allvms-grid').innerHTML = vms.length ? vms.map(vm => vmCard(vm)).join('') : `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🖥️</div><div class="empty-title">Aucune machine</div></div>`;
+}
+
+function refreshVMs() { renderAllVMs(); toast('🔄 Actualisé', 'info'); }
+
+/* ── MONITORING ── */
+function renderMonitoring() {
+  const vms = STATE.allVMs.filter(v=>v.status==='running');
+  document.getElementById('monitoring-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="grafana-panel">
+        <div class="grafana-title">📊 CPU moyen — toutes VMs (%)</div>
+        <div class="chart-bars" id="cpu-bars"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">30 dernières minutes</div>
+      </div>
+      <div class="grafana-panel">
+        <div class="grafana-title">🧠 RAM utilisée — toutes VMs (%)</div>
+        <div class="chart-bars" id="ram-bars"></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px">30 dernières minutes</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span style="font-size:16px">📈</span><span class="card-title">État des machines — Node Exporter</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Machine</th><th>IP</th><th>Classe</th><th>CPU</th><th>RAM</th><th>Disk</th><th>Expire</th><th>Statut</th></tr></thead>
+          <tbody>${vms.map(vm => `<tr>
+            <td><strong>${vm.name}</strong></td>
+            <td style="font-family:monospace;font-size:12px">${vm.ip||'—'}</td>
+            <td><span class="chip">${vm.class}</span></td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="width:32px;font-size:12px;color:${vm.cpu>80?'var(--red)':vm.cpu>60?'var(--amber)':'var(--green)'}">${vm.cpu}%</span>
+                <div class="progress" style="width:60px;margin:0"><div class="progress-fill progress-cpu" style="width:${vm.cpu}%;background:${vm.cpu>80?'var(--red)':vm.cpu>60?'var(--amber)':'var(--accent)'}"></div></div>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="width:32px;font-size:12px;color:${vm.ram>80?'var(--red)':'var(--green)'}">${vm.ram}%</span>
+                <div class="progress" style="width:60px;margin:0"><div class="progress-fill progress-ram" style="width:${vm.ram}%"></div></div>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px">
+                <span style="width:32px;font-size:12px">${vm.disk}%</span>
+                <div class="progress" style="width:60px;margin:0"><div class="progress-fill progress-disk" style="width:${vm.disk}%"></div></div>
+              </div>
+            </td>
+            <td style="font-size:12px">${vm.end}</td>
+            <td><span class="badge badge-running"><span class="dot"></span> Running</span></td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><span style="font-size:16px">🔔</span><span class="card-title">Alertes Prometheus</span></div>
+      <div class="card-body">
+        ${vms.filter(v=>v.cpu<5).length?`<div style="padding:10px;background:var(--amber-dim);border:1px solid rgba(251,191,36,0.3);border-radius:8px;font-size:13px;margin-bottom:8px">⚠️ ${vms.filter(v=>v.cpu<5).length} VM(s) avec CPU < 5% depuis 2h — possiblement inactive(s)</div>`:''}
+        <div style="padding:10px;background:var(--green-dim);border:1px solid rgba(52,211,153,0.3);border-radius:8px;font-size:13px">✅ Toutes les VMs actives répondent au Node Exporter</div>
+      </div>
+    </div>`;
+
+  setTimeout(() => {
+    const cpuVals = Array.from({length:30},()=>Math.floor(20+Math.random()*50));
+    const ramVals = Array.from({length:30},()=>Math.floor(40+Math.random()*40));
+    const cb = document.getElementById('cpu-bars');
+    const rb = document.getElementById('ram-bars');
+    if (cb) cb.innerHTML = cpuVals.map(v=>`<div class="bar" style="height:${v}%;background:var(--accent);opacity:0.75"></div>`).join('');
+    if (rb) rb.innerHTML = ramVals.map(v=>`<div class="bar" style="height:${v}%;background:var(--green);opacity:0.75"></div>`).join('');
+  }, 50);
+}
+
+function refreshMetrics() { renderMonitoring(); toast('🔄 Métriques actualisées', 'info'); }
+
+/* ── COSTS ── */
+function renderCosts() {
+  const classes = [
+    { name: 'E1', vms: 8, hours: 420, templates: ['devops', 'linux-admin'], cost: 89.40 },
+    { name: 'E2', vms: 12, hours: 680, templates: ['linux-admin', 'dev-web'], cost: 64.60 },
+    { name: 'E3', vms: 15, hours: 890, templates: ['data-science'], cost: 160.20 },
+  ];
+  const total = classes.reduce((a,c)=>a+c.cost,0);
+  document.getElementById('costs-content').innerHTML = `
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card"><div class="stat-label">Total juin 2026</div><div class="stat-value" style="color:var(--amber)">CHF ${total.toFixed(2)}</div></div>
+      <div class="stat-card"><div class="stat-label">VMs actives</div><div class="stat-value">${STATE.allVMs.filter(v=>v.status==='running').length}</div></div>
+      <div class="stat-card"><div class="stat-label">Économies extinction nuit</div><div class="stat-value" style="color:var(--green)">CHF 43.20</div><div class="stat-sub">heures 22h–7h éteintes</div></div>
+      <div class="stat-card"><div class="stat-label">Projeté fin de mois</div><div class="stat-value" style="color:var(--amber)">CHF ${(total*1.4).toFixed(2)}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span style="font-size:16px">💰</span><span class="card-title">Coûts par classe — Infomaniak dc4-a</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Classe</th><th>VMs utilisées</th><th>Heures cumulées</th><th>Templates utilisés</th><th>Coût CHF</th><th>Barre</th></tr></thead>
+          <tbody>${classes.map(c => {
+            const t = c.templates.map(id=>TEMPLATES.find(t=>t.id===id)?.icon+''+TEMPLATES.find(t=>t.id===id)?.name).join(', ');
+            return `<tr>
+              <td><span class="chip">${c.name}</span></td>
+              <td>${c.vms}</td>
+              <td>${c.hours}h</td>
+              <td style="font-size:12px">${t}</td>
+              <td><strong style="color:var(--amber)">CHF ${c.cost.toFixed(2)}</strong></td>
+              <td><div class="progress" style="width:120px;margin:0"><div class="progress-fill progress-disk" style="width:${(c.cost/total*100).toFixed(0)}%"></div></div></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-header"><span style="font-size:16px">📅</span><span class="card-title">Règles d'optimisation automatique</span></div>
+      <div class="card-body">
+        <div style="display:grid;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--green-dim);border-radius:8px;font-size:13px">✅ Extinction automatique 22h–7h active — économie CHF 43.20/mois</div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--green-dim);border-radius:8px;font-size:13px">✅ Destruction automatique à date de fin — APScheduler vérifie toutes les heures</div>
+          <div style="display:flex;align-items:center;gap:10px;padding:10px;background:var(--amber-dim);border-radius:8px;font-size:13px">⚠️ 1 VM potentiellement inactive (CPU &lt; 5% depuis 3h) — notification envoyée</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── DOCS ── */
+function renderDocs() {
+  document.getElementById('docs-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div class="section-header" style="margin-bottom:12px"><div class="section-title">📐 ADRs — Décisions Architecture</div></div>
+        ${[
+          { id:'ADR-001', title:'Choix IaC — OpenTofu vs Terraform', context:'Hackathon 2 semaines, équipe 4 étudiants, provider Infomaniak requis', decision:'OpenTofu 1.x', reason:'Fork open source de Terraform, syntaxe HCL identique, cité dans le CDC, provider OpenStack dispo, gratuit.' },
+          { id:'ADR-002', title:'Backend — FastAPI vs Django vs Node', context:'Dev rapide, cohérence Python/Ansible, docs auto indispensables pour la démo', decision:'FastAPI + Pydantic', reason:'Async natif, Swagger auto-généré, même éco-système que Ansible, 3× plus rapide à développer qu\'une API Django REST.' },
+          { id:'ADR-003', title:'Scheduler — APScheduler vs Celery', context:'Destruction automatique des VMs à date de fin, notifications J-2', decision:'APScheduler', reason:'Zéro infra supplémentaire (pas de Redis), intégré dans FastAPI, suffisant pour les cron jobs du CDC. ADR justifie la déviation par rapport au CDC.' },
+          { id:'ADR-004', title:'Secrets — Ansible Vault', context:'Secrets API Infomaniak, clés SSH, credentials DB', decision:'Ansible Vault', reason:'Natif Ansible, aucune infra supplémentaire vs HashiCorp Vault, chiffrement AES-256, adapté au scope du hackathon.' },
+        ].map(a=>`<div class="adr-card">
+          <div class="adr-id">${a.id}</div>
+          <div class="adr-title">${a.title}</div>
+          <div class="adr-section">Contexte</div><div class="adr-text">${a.context}</div>
+          <div class="adr-section">Décision</div><div class="adr-decision">✅ ${a.decision}</div>
+          <div class="adr-section">Justification</div><div class="adr-text">${a.reason}</div>
+        </div>`).join('')}
+      </div>
+      <div>
+        <div class="section-header" style="margin-bottom:12px"><div class="section-title">📖 Runbook d'exploitation</div></div>
+        ${[
+          { title:'VM ne se provisionne pas', steps:['Vérifier les logs : docker logs labcloud-backend', 'Inspecter : tofu show dans /infra', 'Vérifier quotas Infomaniak : openstack quota show', 'Recréer manuellement : tofu apply -target=vm_X'] },
+          { title:'Ajouter un template VM', steps:['Créer le rôle Ansible : /ansible/roles/nouveau_template/', 'Ajouter le flavor dans TEMPLATES (main.yml)', 'Tester idempotence : ansible-playbook --check', 'Mettre à jour la UI et la doc'] },
+          { title:'Demande bloquée en attente', steps:['Vérifier la file dans /admin/approvals', 'Notifier le validateur manuellement', 'Ou forcer le statut via API : PATCH /api/requests/{id}'] },
+          { title:'Destruction manuelle d\'urgence', steps:['Via UI : bouton Détruire sur la VM', 'Via API : DELETE /api/vms/{id}', 'Via CLI : tofu destroy -target=openstack_compute_instance_v2.vm_X'] },
+        ].map(r=>`<div class="card" style="margin-bottom:12px">
+          <div class="card-header"><span style="font-size:16px">🔧</span><span class="card-title">${r.title}</span></div>
+          <div class="card-body" style="padding:14px 16px">
+            <ol style="padding-left:18px;display:flex;flex-direction:column;gap:6px">
+              ${r.steps.map(s=>`<li style="font-size:12px;color:var(--muted)">${s}</li>`).join('')}
+            </ol>
+          </div>
+        </div>`).join('')}
+
+        <div class="section-header" style="margin-bottom:12px;margin-top:4px"><div class="section-title">🏗️ Stack technique</div></div>
+        <div class="card">
+          <div class="card-body">
+            ${[
+              ['IaC', 'OpenTofu 1.12.2 + Provider OpenStack 3.4.0'],
+              ['Config', 'Ansible — rôles par template, idempotents'],
+              ['Cloud', 'Infomaniak Public Cloud (dc4-a) OpenStack'],
+              ['Backend', 'FastAPI + SQLAlchemy + Alembic + PostgreSQL 16'],
+              ['Auth', 'Microsoft MSAL + OIDC/PKCE + python-jose'],
+              ['Frontend', 'React 18 + Vite + MSAL Browser'],
+              ['Scheduler', 'APScheduler — check toutes les heures'],
+              ['Monitoring', 'Prometheus + Grafana + Node Exporter'],
+              ['CI/CD', 'GitHub Actions — ansible-lint + tofu validate'],
+              ['Conteneurs', 'Docker Compose — App+DB+Prometheus+Grafana'],
+            ].map(([k,v])=>`<div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px">
+              <span class="text-muted" style="width:90px;flex-shrink:0">${k}</span>
+              <span>${v}</span>
+            </div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════ */
+function badgeLabel(status) {
+  const labels = {
+    pending: '⏳ En attente', approved: '✅ Approuvé', refused: '❌ Refusé',
+    running: '🟢 Active', stopped: '⏸️ En pause', destroyed: '💥 Détruite',
+    provisioning: '⚙️ Provisioning',
+  };
+  return labels[status] || status;
+}
+
+function showModal(title, content) {
+  const c = document.getElementById('modal-container');
+  c.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">${title}</span>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal()" style="margin-left:auto">✕</button>
+      </div>
+      <div class="modal-body">${content}</div>
+      <div class="modal-footer"><button class="btn" onclick="closeModal()">Fermer</button></div>
+    </div>
+  </div>`;
+}
+
+function closeModal() {
+  document.getElementById('modal-container').innerHTML = '';
+}
+
+function toast(msg, type='info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+/* Init dates */
+window.onload = () => {
+  const today = new Date().toISOString().split('T')[0];
+  const inputs = ['req-start', 'req-end', 'sess-start', 'sess-end'];
+  inputs.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = today;
+  });
+};
+</script>
+</body>
+</html>
